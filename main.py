@@ -11,7 +11,7 @@ verified with the kit's grade-local):
   buyers almost never bounce, coins with 2+ do.
 - Stake 0.1 SOL per coin (capped at 1% of real reserves per order), at most
   5 open positions, min buy 0.005 SOL.
-- Exit: take profit +12%, stop loss -30%, max hold 60 slots, stale exit
+- Exit: take profit +25%, stop loss -30%, max hold 60 slots, stale exit
   (no trade for 10 slots), exit on creator sell. A position whose value
   reaches 2x its basis switches to ride mode: only a 25% trailing stop
   from its peak (or a creator sell / stale exit) closes it.
@@ -46,7 +46,7 @@ MIN_RECENT_BUYERS = 2        # distinct non-creator buyers inside FLOW_WINDOW
 SKIP_DEV_SOLD = True
 
 # --- exit parameters (basis points unless noted) ---
-TP_BPS = 1200                # +12%
+TP_BPS = 2500                # +25% (stage-15 candidate 1: grade-local +0.0204 SOL)
 SL_BPS = 3000                # -30%
 MAX_HOLD = 60                # slots, ignored while riding
 STALE = 10                   # slots without a trade -> exit
