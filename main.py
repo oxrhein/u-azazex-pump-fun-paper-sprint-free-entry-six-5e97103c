@@ -167,6 +167,16 @@ def _track_events(state, batch):
 
 
 def on_batch(state, batch):
+    # Count filled buys into SPENT (the per-coin stake cap). Only filled
+    # amounts count: a buy decided this batch fills 2 slots later, so a
+    # coin that still passes the filters can be bought again next slot
+    # before the first fill lands -- that is the intended pyramid, and it
+    # is what the offline simulator models.
+    for f in batch.get("fills", []):
+        if f.get("side") == "buy" and f.get("status") == "filled":
+            mint = f.get("mint")
+            if mint:
+                SPENT[mint] = SPENT.get(mint, 0) + int(f.get("quote_lamports") or 0)
     _track_events(state, batch)
     slot = state.slot
     orders = []
@@ -293,11 +303,6 @@ def on_batch(state, batch):
                        "max_slippage_bps": MAX_SLIPPAGE_BPS})
         open_count += 1
 
-    # record spends for buys decided this batch (fills arrive 2 slots later;
-    # SPENT is corrected from the position cost once the fill lands)
-    for o in orders:
-        if o["side"] == "buy":
-            SPENT[o["mint"]] = SPENT.get(o["mint"], 0) + int(o["quote_lamports"])
     return orders
 
 
